@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IndicSent-M · Multimodal Sentiment Analysis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <!-- Subtle animated background orbs -->
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+  <div class="floating-emojis" id="floatingEmojis"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">🎭</span>
+      <div>
+        <span class="brand-name">IndicSent-M</span>
+        <span class="brand-tag">Multimodal</span>
+      </div>
+    </div>
+    <div class="nav-pills">
+      <span class="status-pill">
+        <span class="dot"></span>
+        {{ 'VGG19 + BERT Ready' if model_status == 'memsem_tf' else 'Live Demo Engine' }}
+      </span>
+      <a href="#architecture" class="nav-link">Architecture</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="eyebrow">✨ Multimodal AI · Vision + Language</div>
+      <h1>Decode the <span class="gradient-text">True Vibe</span> of Any Meme</h1>
+      <p class="hero-sub">
+        IndicSent-M fuses <strong>visual features</strong> with <strong>contextual text embeddings</strong>
+        to classify posts &amp; memes as Positive, Neutral, or Negative.
+      </p>
+
+      <!-- Lively Mood Pills -->
+      <div class="mood-strip">
+        <div class="mood-chip pos" id="chipPos">😂 Positive <span>Wholesome & Funny</span></div>
+        <div class="mood-chip neu" id="chipNeu">😐 Neutral <span>Antimeme / Literal</span></div>
+        <div class="mood-chip neg" id="chipNeg">💀 Negative <span>Dark / Offensive</span></div>
+      </div>
+    </section>
+
+    <!-- Main Workspace Grid -->
+    <section class="workspace">
+      <!-- Left: Input Card -->
+      <div class="glass-card input-card">
+        <div class="card-header">
+          <h2>🧪 Analyze a Meme</h2>
+          <button type="button" class="sample-btn" id="sampleBtn">✨ Load Sample Meme</button>
+        </div>
+
+        <div class="field">
+          <label for="textInput">Meme Caption / Extracted Text</label>
+          <div class="textarea-box">
+            <textarea id="textInput" rows="4" maxlength="500"
+              placeholder="Paste the meme text here... e.g. 'When your code compiles on the first try!'"></textarea>
+            <span class="char-counter" id="charCount">0 / 500</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Meme Image</label>
+          <div class="drop-zone" id="dropZone">
+            <div class="drop-empty" id="dropEmpty">
+              <div class="drop-icon">🖼️</div>
+              <p><strong>Click to upload</strong> or drag &amp; drop a meme</p>
+              <span>PNG, JPG, WEBP up to 16MB</span>
+            </div>
+            <img id="previewImg" class="preview-img" alt="Meme preview" style="display:none;" />
+            <input type="file" id="fileInput" accept="image/*" hidden />
+          </div>
+          <button type="button" class="clear-img-btn" id="clearImgBtn" style="display:none;">Remove Image</button>
+        </div>
+
+        <button type="button" class="primary-btn" id="analyzeBtn">
+          <span id="btnLabel">⚡ Run Multimodal Analysis</span>
+          <span id="btnSpinner" class="spinner" style="display:none;"></span>
+        </button>
+      </div>
+
+      <!-- Right: Live Result Card -->
+      <div class="glass-card result-panel" id="resultPanel">
+        <div class="result-placeholder" id="resultPlaceholder">
+          <div class="placeholder-emoji">🕵️‍♂️</div>
+          <h3>Waiting for Input</h3>
+          <p>Drop a meme image, type a caption, or click <strong>Load Sample Meme</strong> to inspect sentiment probabilities.</p>
+        </div>
+
+        <div class="result-content" id="resultContent" style="display:none;">
+          <div class="verdict-banner" id="verdictBanner">
+            <div class="verdict-emoji" id="verdictEmoji">😂</div>
+            <div>
+              <div class="verdict-kicker">Predicted Sentiment</div>
+              <div class="verdict-label" id="verdictLabel">POSITIVE</div>
+            </div>
+          </div>
+
+          <p class="verdict-note" id="verdictNote"></p>
+
+          <div class="bars-box">
+            <div class="bar-row">
+              <div class="bar-head"><span>😂 Positive</span><span id="posPct">0%</span></div>
+              <div class="bar-track"><div class="bar-fill pos-fill" id="posBar"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-head"><span>😐 Neutral</span><span id="neuPct">0%</span></div>
+              <div class="bar-track"><div class="bar-fill neu-fill" id="neuBar"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-head"><span>💀 Negative</span><span id="negPct">0%</span></div>
+              <div class="bar-track"><div class="bar-fill neg-fill" id="negBar"></div></div>
+            </div>
+          </div>
+
+          <div class="meta-footer">
+            <span id="engineBadge" class="engine-badge"></span>
+            <button type="button" class="ghost-btn" id="resetBtn">Reset</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture Section -->
+    <section class="arch-section" id="architecture">
+      <h2>⚙️ How IndicSent-M Works</h2>
+      <div class="pipeline-grid">
+        <div class="pipe-step">
+          <div class="pipe-num">01</div>
+          <h3>OCR &amp; Text Prep</h3>
+          <p>Extracts embedded text, lemmatizes tokens, and encodes sequences via <strong>BERT-base</strong>.</p>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">02</div>
+          <h3>Visual Encoding</h3>
+          <p>Resizes memes to 224×224 and extracts deep spatial features through <strong>VGG19</strong>.</p>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">03</div>
+          <h3>Feature Fusion</h3>
+          <p>Concatenates visual and textual embeddings into a unified multimodal representation.</p>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">04</div>
+          <h3>3-Class Softmax</h3>
+          <p>Outputs calibrated probabilities for Positive, Neutral, and Negative meme sentiment.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    IndicSent-M · Multimodal Sentiment Analysis for Indian Languages &amp; Memes
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
